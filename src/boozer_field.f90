@@ -27,6 +27,7 @@ module boozer_field
         real(dp) :: nfp
         real(dp) :: psi_tor_edge
         real(dp) :: R
+        logical :: has_nabla_s
     contains
         procedure :: init_from_vmec
         procedure :: init_from_boozmn
@@ -52,7 +53,7 @@ contains
                               radial_spline_order, &
                               angular_spline_order, &
                               grid_refinement, &
-                              use_B_r_covariant)
+                              skip_B_r_covariant)
         use boozer_coordinates_mod, only: use_B_r
         use boozer_sub, only: get_boozer_coordinates
         class(boozer_field_t), intent(inout) :: self
@@ -61,33 +62,35 @@ contains
         integer, intent(in), optional :: radial_spline_order
         integer, intent(in), optional :: angular_spline_order
         integer, intent(in), optional :: grid_refinement
-        logical, intent(in), optional :: use_B_r_covariant
+        logical, intent(in), optional :: skip_B_r_covariant
+            !! no radial, covariant component of B and no |grad s| (default: false)
 
         call assert_no_active_field("init_from_vmec")
-        if (present(use_B_r_covariant)) then
-            use_B_r = use_B_r_covariant
-        else
-            use_B_r = .true.
-        end if
+        use_B_r = .true.
+        if (present(skip_B_r_covariant)) use_B_r = .not. skip_B_r_covariant
         call get_boozer_coordinates(vmec_file, &
                                     radial_spline_order, &
                                     angular_spline_order, &
                                     grid_refinement)
         call finish_init(self)
+        self%has_nabla_s = use_B_r
 
     end subroutine init_from_vmec
 
     !> Load Boozer-coordinate splines from a booz_xform boozmn netCDF file.
     !!
     !! The boozmn file fixes its own grid and spline orders.
-    subroutine init_from_boozmn(self, boozmn_file)
+    !> n_zeta is per field period; omitted sizes keep the libneo defaults.
+    subroutine init_from_boozmn(self, boozmn_file, n_rho, n_theta, n_zeta)
         use boozmn_reader, only: load_boozer_from_boozmn
         class(boozer_field_t), intent(inout) :: self
         character(len=*), intent(in) :: boozmn_file
+        integer, intent(in), optional :: n_rho, n_theta, n_zeta
 
         call assert_no_active_field("init_from_boozmn")
-        call load_boozer_from_boozmn(boozmn_file)
+        call load_boozer_from_boozmn(boozmn_file, n_rho, n_theta, n_zeta)
         call finish_init(self)
+        self%has_nabla_s = .false.
 
     end subroutine init_from_boozmn
 
@@ -102,6 +105,7 @@ contains
         call assert_no_active_field("init_from_chartmap")
         call load_boozer_from_chartmap(chartmap_file)
         call finish_init(self)
+        self%has_nabla_s = .false.
 
     end subroutine init_from_chartmap
 
@@ -340,6 +344,7 @@ contains
                            hcovar, hctrvr, hcurl)
     end subroutine compute_B_mod
 
+    !> Only for fields with has_nabla_s (VMEC input).
     subroutine compute_nabla_s(self, theta, phi, nabla_s)
         use boozer_sub, only: splint_boozer_coord
         class(boozer_field_t), intent(in) :: self
@@ -350,6 +355,8 @@ contains
 
         if (.not. self%fixed_to_surface) &
             error stop "compute_nabla_s: call fix_to_surface first"
+        if (.not. self%has_nabla_s) &
+            error stop "compute_nabla_s: field has no |grad s|"
 
         call splint_boozer_coord(self%fixed_stor, theta, phi, 0, &
                                  dummy(1), dummy(2), dummy(3), &

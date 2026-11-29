@@ -94,7 +94,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title=" 6.6% of total for modules and submodules.">286 statements</a>
+                 title=" 6.7% of total for modules and submodules.">299 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -168,6 +168,8 @@
       <div id="funcs-0" class="collapse">
         <div class="list-group list-group-flush">
             <a class="list-group-item" href="../module/precession.html#proc-get_max_valid_l_c">get_max_valid_l_c</a>
+            <a class="list-group-item" href="../module/precession.html#proc-get_boundary_bounce_time">get_boundary_bounce_time</a>
+            <a class="list-group-item" href="../module/precession.html#proc-get_max_valid_omega_hat">get_max_valid_Omega_hat</a>
             <a class="list-group-item" href="../module/precession.html#proc-get_smallest_maximum">get_smallest_maximum</a>
             <a class="list-group-item" href="../module/precession.html#proc-get_biggest_minimum">get_biggest_minimum</a>
             <a class="list-group-item" href="../module/precession.html#proc-has_cos_modes">has_cos_modes</a>
@@ -213,11 +215,11 @@
         <ul class="list-group list-group-flush">
             <li class="list-group-item">
               <ul class="list-inline">
-                  <li class="list-inline-item"><a href='fieldline_mod.html'>fieldline_mod</a></li>
-                  <li class="list-inline-item"><a href='field_base.html'>field_base</a></li>
-                  <li class="list-inline-item"><a href='grid_mod.html'>grid_mod</a></li>
-                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/ieee_arithmetic'>ieee_arithmetic</a></li>
                   <li class="list-inline-item"><a href='constants.html'>constants</a></li>
+                  <li class="list-inline-item"><a href='fieldline_mod.html'>fieldline_mod</a></li>
+                  <li class="list-inline-item"><a href='grid_mod.html'>grid_mod</a></li>
+                  <li class="list-inline-item"><a href='field_base.html'>field_base</a></li>
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/ieee_arithmetic'>ieee_arithmetic</a></li>
               </ul>
             </li>
             <li class="list-group-item">
@@ -622,7 +624,7 @@ parameter
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-m_pol~8"></span>
+              <span class="anchor" id="variable-m_pol"></span>
               real(kind=dp),
             </td>
               <td>public</td>
@@ -639,7 +641,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-n_tor~6"></span>
+              <span class="anchor" id="variable-n_tor"></span>
               real(kind=dp),
             </td>
               <td>public</td>
@@ -656,7 +658,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-nfp~10"></span>
+              <span class="anchor" id="variable-nfp"></span>
               real(kind=dp),
             </td>
               <td>public</td>
@@ -673,7 +675,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-iota~8"></span>
+              <span class="anchor" id="variable-iota"></span>
               real(kind=dp),
             </td>
               <td>public</td>
@@ -690,7 +692,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-t"></span>
+              <span class="anchor" id="variable-t~9"></span>
               real(kind=dp),
             </td>
               <td>public,</td>
@@ -707,7 +709,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-eta"></span>
+              <span class="anchor" id="variable-eta~6"></span>
               real(kind=dp),
             </td>
               <td>public,</td>
@@ -758,6 +760,23 @@ parameter
         </tr>
         <tr>
             <td>
+              <span class="anchor" id="variable-avg_b_squared_bounce_time_weighted"></span>
+              real(kind=dp),
+            </td>
+              <td>public,</td>
+            <td>
+              dimension(:), allocatable
+            </td>
+            <td>::</td>
+            <td><strong>avg_B_squared_bounce_time_weighted</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
               <span class="anchor" id="variable-avg_magnetic_drift_weighted"></span>
               real(kind=dp),
             </td>
@@ -792,7 +811,7 @@ parameter
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-n_modes~4"></span>
+              <span class="anchor" id="variable-n_modes"></span>
               integer,
             </td>
               <td>public</td>
@@ -846,7 +865,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-bounce_integrals~5"></span>
+              <span class="anchor" id="variable-bounce_integrals~4"></span>
               type(<a href='../type/bounce_integrals_t.html'>bounce_integrals_t</a>),
             </td>
 <td>intent(in)</td>
@@ -861,7 +880,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-omega_hat~3"></span>
+              <span class="anchor" id="variable-omega_hat"></span>
               real(kind=dp),
             </td>
 <td>intent(in)</td>
@@ -870,6 +889,114 @@ The weak log dependence of tau_b on delta is neglected.</p>
             </td>
             <td>::</td>
             <td><strong>Omega_hat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=dp)</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_boundary_bounce_time"></span> <h3>public  function <a href='../proc/get_boundary_bounce_time.html'>get_boundary_bounce_time</a>(bounce_integrals) result(tau_b)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Bounce time (times v, in m) at the grid point next to the trapped-passing
+boundary (t(n) = 0)</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bounce_integrals~5"></span>
+              type(<a href='../type/bounce_integrals_t.html'>bounce_integrals_t</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bounce_integrals</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=dp)</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_max_valid_omega_hat"></span> <h3>public  function <a href='../proc/get_max_valid_omega_hat.html'>get_max_valid_Omega_hat</a>(boundary_bounce_time, m_rms) result(Omega_hat_max)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Largest Omega_hat (precession frequency/v in the field line label) for
+which the label drifts by less than the label scale 1/m_rms of g_off
+during one bounce in the boundary layer</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-boundary_bounce_time"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>boundary_bounce_time</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-m_rms"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>m_rms</strong></td>
             <td>
 
             </td>
@@ -906,7 +1033,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-fieldlines~5"></span>
+              <span class="anchor" id="variable-fieldlines~4"></span>
               class(<a href='../type/fieldline_t.html'>fieldline_t</a>),
             </td>
 <td>intent(in),</td>
@@ -951,7 +1078,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-fieldlines~7"></span>
+              <span class="anchor" id="variable-fieldlines~6"></span>
               class(<a href='../type/fieldline_for_precession_t.html'>fieldline_for_precession_t</a>),
             </td>
 <td>intent(in),</td>
@@ -996,7 +1123,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-sin_coeffs~2"></span>
+              <span class="anchor" id="variable-sin_coeffs"></span>
               real(kind=dp),
             </td>
 <td>intent(in),</td>
@@ -1011,7 +1138,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-cos_coeffs~2"></span>
+              <span class="anchor" id="variable-cos_coeffs"></span>
               real(kind=dp),
             </td>
 <td>intent(in),</td>
@@ -1061,7 +1188,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-field~10"></span>
+              <span class="anchor" id="variable-field~2"></span>
               class(<a href='../type/field_3d_t.html'>field_3D_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1076,7 +1203,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-flock~11"></span>
+              <span class="anchor" id="variable-flock~2"></span>
               type(<a href='../type/flock_of_fieldlines_t.html'>flock_of_fieldlines_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1106,7 +1233,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-bounce_integrals~2"></span>
+              <span class="anchor" id="variable-bounce_integrals"></span>
               type(<a href='../type/bounce_integrals_t.html'>bounce_integrals_t</a>),
             </td>
 <td>intent(out)</td>
@@ -1121,7 +1248,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-n_eta~6"></span>
+              <span class="anchor" id="variable-n_eta"></span>
               integer,
             </td>
 <td>intent(in),</td>
@@ -1176,7 +1303,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-field~11"></span>
+              <span class="anchor" id="variable-field~3"></span>
               class(<a href='../type/field_3d_t.html'>field_3D_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1191,7 +1318,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-flock~12"></span>
+              <span class="anchor" id="variable-flock~3"></span>
               type(<a href='../type/flock_of_fieldlines_t.html'>flock_of_fieldlines_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1206,7 +1333,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fieldlines~3"></span>
+              <span class="anchor" id="variable-fieldlines~2"></span>
               type(<a href='../type/fieldline_for_precession_t.html'>fieldline_for_precession_t</a>),
             </td>
 <td>intent(out),</td>
@@ -1221,7 +1348,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-n_eta~7"></span>
+              <span class="anchor" id="variable-n_eta~2"></span>
               integer,
             </td>
 <td>intent(in),</td>
@@ -1261,7 +1388,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-fieldlines~4"></span>
+              <span class="anchor" id="variable-fieldlines~3"></span>
               type(<a href='../type/fieldline_for_precession_t.html'>fieldline_for_precession_t</a>),
             </td>
 <td>intent(in),</td>
@@ -1276,7 +1403,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-bounce_integrals~3"></span>
+              <span class="anchor" id="variable-bounce_integrals~2"></span>
               type(<a href='../type/bounce_integrals_t.html'>bounce_integrals_t</a>),
             </td>
 <td>intent(out)</td>
@@ -1297,11 +1424,13 @@ The weak log dependence of tau_b on delta is neglected.</p>
   </div>
 
               <div class="card">
-    <div class="card-header codesum"><span class="anchor" id="proc-compute_flux_modes"></span> <h3>public  subroutine <a href='../proc/compute_flux_modes.html'>compute_flux_modes</a>(bounce_integrals, l_c, Omega_hat, flux_modes)  
+    <div class="card-header codesum"><span class="anchor" id="proc-compute_flux_modes"></span> <h3>public  subroutine <a href='../proc/compute_flux_modes.html'>compute_flux_modes</a>(bounce_integrals, l_c, electric_drift_weighted, flux_modes)  
 </h3></div>
     <div class="card-body">
           
-  
+  <p>Calculate radial flux (modes) of trapped particle region in presence of
+bounce averaged poloidal drift due to magnetic (bonuce_integrals) and
+electric drift.</p>
 
   <h4>Arguments</h4>
       <table class="table table-striped varlist">
@@ -1316,7 +1445,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-bounce_integrals~4"></span>
+              <span class="anchor" id="variable-bounce_integrals~3"></span>
               type(<a href='../type/bounce_integrals_t.html'>bounce_integrals_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1331,7 +1460,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-l_c~3"></span>
+              <span class="anchor" id="variable-l_c"></span>
               real(kind=dp),
             </td>
 <td>intent(in)</td>
@@ -1346,17 +1475,17 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-omega_hat~2"></span>
+              <span class="anchor" id="variable-electric_drift_weighted"></span>
               real(kind=dp),
             </td>
-<td>intent(in)</td>
+<td>intent(in),</td>
               <td></td>            <td>
-              
+              dimension(:)
             </td>
             <td>::</td>
-            <td><strong>Omega_hat</strong></td>
+            <td><strong>electric_drift_weighted</strong></td>
             <td>
-
+<p>give on same eta grid as bounce_integrals%eta</p>
             </td>
         </tr>
         <tr>
@@ -1401,7 +1530,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-field~12"></span>
+              <span class="anchor" id="variable-field~4"></span>
               class(<a href='../type/field_t.html'>field_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1416,7 +1545,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fieldlines~6"></span>
+              <span class="anchor" id="variable-fieldlines~5"></span>
               class(<a href='../type/fieldline_for_precession_t.html'>fieldline_for_precession_t</a>),
             </td>
 <td>intent(inout),</td>
@@ -1456,7 +1585,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-field~13"></span>
+              <span class="anchor" id="variable-field~5"></span>
               class(<a href='../type/field_t.html'>field_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1471,7 +1600,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-fieldline~4"></span>
+              <span class="anchor" id="variable-fieldline~2"></span>
               class(<a href='../type/fieldline_t.html'>fieldline_t</a>),
             </td>
 <td>intent(in)</td>
@@ -1544,7 +1673,7 @@ The weak log dependence of tau_b on delta is neglected.</p>
             <p class="text-end">
               Documentation generated by
               <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
- on 2026-11-27T16:26:00.148137+0000             </p>
+ on 2026-11-29T17:52:51.837183+0000             </p>
           </div>
         </div>
         <br>

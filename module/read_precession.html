@@ -94,7 +94,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title=" 1.8% of total for modules and submodules.">77 statements</a>
+                 title=" 2.6% of total for modules and submodules.">117 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -135,9 +135,11 @@
       </a>
       <div id="vars-0" class="collapse">
         <div class="list-group list-group-flush">
-            <a class="list-group-item" href="../module/read_precession.html#variable-omega_hat">Omega_hat</a>
+            <a class="list-group-item" href="../module/read_precession.html#variable-omega_hat~2">Omega_hat</a>
             <a class="list-group-item" href="../module/read_precession.html#variable-nu_star">nu_star</a>
-            <a class="list-group-item" href="../module/read_precession.html#variable-n_eta~5">n_eta</a>
+            <a class="list-group-item" href="../module/read_precession.html#variable-l_c~4">l_c</a>
+            <a class="list-group-item" href="../module/read_precession.html#variable-n_eta~10">n_eta</a>
+            <a class="list-group-item" href="../module/read_precession.html#variable-calc_also_incompressible_exb">calc_also_incompressible_exb</a>
         </div>
       </div>
     </div>
@@ -151,7 +153,20 @@
   
   
   
-  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/read_precession.html#proc-get_l_c_grid">get_l_c_grid</a>
+            <a class="list-group-item" href="../module/read_precession.html#proc-nu_star_to_l_c">nu_star_to_l_c</a>
+            <a class="list-group-item" href="../module/read_precession.html#proc-l_c_to_nu_star">l_c_to_nu_star</a>
+        </div>
+      </div>
+    </div>
+
       <div class="card mb-4">
       <a data-bs-toggle="collapse" href="#subs-0"
          aria-expanded="false" aria-controls="subs-0">
@@ -196,8 +211,8 @@
         <ul class="list-group list-group-flush">
             <li class="list-group-item">
               <ul class="list-inline">
-                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/ieee_arithmetic'>ieee_arithmetic</a></li>
                   <li class="list-inline-item"><a href='constants.html'>constants</a></li>
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/ieee_arithmetic'>ieee_arithmetic</a></li>
               </ul>
             </li>
             <li class="list-group-item">
@@ -456,7 +471,7 @@ modules which it uses.
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-omega_hat"></span>
+              <span class="anchor" id="variable-omega_hat~2"></span>
               real(kind=dp),
             </td>
               <td>protected,</td>
@@ -490,7 +505,24 @@ modules which it uses.
         </tr>
         <tr>
             <td>
-              <span class="anchor" id="variable-n_eta~5"></span>
+              <span class="anchor" id="variable-l_c~4"></span>
+              real(kind=dp),
+            </td>
+              <td>protected,</td>
+            <td>
+              dimension(:), allocatable
+            </td>
+            <td>::</td>
+            <td><strong>l_c</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n_eta~10"></span>
               integer,
             </td>
               <td>protected</td>
@@ -499,6 +531,23 @@ modules which it uses.
             </td>
             <td>::</td>
             <td><strong>n_eta</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-calc_also_incompressible_exb"></span>
+              logical,
+            </td>
+              <td>protected</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>calc_also_incompressible_exb</strong></td>
                 <td></td>
                 <td></td>
             <td>
@@ -515,6 +564,176 @@ modules which it uses.
 
 
 
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_l_c_grid"></span> <h3>public  function <a href='../proc/get_l_c_grid.html'>get_l_c_grid</a>(R) result(l_c_grid)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Mean free paths l_c [m] of the run: directly from input, or converted from the
+nu_star input with the major radius R [m]</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r~4"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>R</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=dp), dimension(:), allocatable</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-nu_star_to_l_c"></span> <h3>public elemental function <a href='../proc/nu_star_to_l_c.html'>nu_star_to_l_c</a>(R, nu_star_in) result(l_c_out)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r~5"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>R</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nu_star_in"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nu_star_in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=dp)</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-l_c_to_nu_star"></span> <h3>public elemental function <a href='../proc/l_c_to_nu_star.html'>l_c_to_nu_star</a>(R, l_c_in) result(nu_star_out)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-r~6"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>R</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-l_c_in"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>l_c_in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=dp)</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+        </section>
+        <br>
 
         <section>
           <h2>Subroutines</h2>
@@ -538,7 +757,7 @@ modules which it uses.
     <tbody>
         <tr>
             <td>
-              <span class="anchor" id="variable-filename"></span>
+              <span class="anchor" id="variable-filename~5"></span>
               character(len=*),
             </td>
 <td>intent(in)</td>
@@ -581,7 +800,7 @@ modules which it uses.
             <p class="text-end">
               Documentation generated by
               <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
- on 2026-11-27T16:26:00.148137+0000             </p>
+ on 2026-11-29T17:52:51.837183+0000             </p>
           </div>
         </div>
         <br>
