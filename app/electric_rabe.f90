@@ -8,8 +8,8 @@ program electric_rabe
     use precession, only: make_fieldlines_for_precession
     use precession, only: assemble_bounce_integrals
     use precession, only: compute_flux_modes
-    use precession, only: get_boundary_bounce_length
-    use precession, only: get_maximum_valid_precession
+    use precession, only: get_boundary_bounce_time
+    use precession, only: get_max_valid_Omega_hat
     use grid_mod, only: fieldline_for_precession_t
     use grid_mod, only: compute_bounce_integrals
     use saved_bounce_integrals, only: bounce_integrals_header_t
@@ -197,8 +197,8 @@ program electric_rabe
                                              covariant_factor)
             g_off_mode_coeffs(:, id_l_c) = g_off_modes%sin_coeffs
             g_off_m_rms(id_l_c) = calc_rms_mode_number(g_off_modes)
-            Omega_hat_limits(id_l_c) = get_maximum_valid_precession( &
-                                      get_boundary_bounce_length(bounce_integrals), &
+            Omega_hat_limits(id_l_c) = get_max_valid_Omega_hat( &
+                                      get_boundary_bounce_time(bounce_integrals), &
                                       g_off_m_rms(id_l_c))* &
                                       abs(bounce_integrals%M_pol* &
                                           bounce_integrals%iota - &
