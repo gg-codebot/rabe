@@ -316,8 +316,7 @@ program electric_rabe
                             "[1]")
     call nc_output%add_real_1d("l_c_crit", dim_name)
     call nc_output%add_attr("l_c_crit", "long_name", &
-                            "upper mean free path limit for validity of "// &
-                            "asymptotic model")
+                            "nu_star_crit expressed in upper mean free path limit")
     call nc_output%add_attr("l_c_crit", "unit", "[m]")
     call nc_output%add_int_1d("err_flag", dim_name)
     call nc_output%add_attr("err_flag", "long_name", &

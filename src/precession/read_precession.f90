@@ -6,8 +6,8 @@ module read_precession
     implicit none
 
     real(dp), dimension(:), allocatable, public, protected :: Omega_hat
-    ! collisionality grid: either nu_star or l_c = pi*R/(2*nu_star) [m] is given;
-    ! the other one is allocated with size 0
+    ! parameter of collision rate:
+    ! given either by collisionality nu_star or mean free path l_c [m]
     real(dp), dimension(:), allocatable, public, protected :: nu_star
     real(dp), dimension(:), allocatable, public, protected :: l_c
     integer, public, protected :: n_eta ! eta grid points of the bounce integrals
@@ -121,7 +121,7 @@ contains
         close (unit)
     end subroutine read_precession_namelist
 
-    !> Mean free paths l_c [m] of the run: the l_c input, or converted from the
+    !> Mean free paths l_c [m] of the run: directly from input, or converted from the
     !! nu_star input with the major radius R [m]
     function get_l_c_grid(R) result(l_c_grid)
         real(dp), intent(in) :: R
@@ -134,7 +134,6 @@ contains
         end if
     end function get_l_c_grid
 
-    !> l_c = pi*R/(2*nu_star) [m]
     elemental function nu_star_to_l_c(R, nu_star_in) result(l_c_out)
         real(dp), intent(in) :: R, nu_star_in
         real(dp) :: l_c_out
@@ -142,7 +141,6 @@ contains
         l_c_out = pi*R/(2.0_dp*nu_star_in)
     end function nu_star_to_l_c
 
-    !> nu_star = pi*R/(2*l_c)
     elemental function l_c_to_nu_star(R, l_c_in) result(nu_star_out)
         real(dp), intent(in) :: R, l_c_in
         real(dp) :: nu_star_out
