@@ -1,5 +1,6 @@
 program test_rms_mode_number
     use constants, only: dp
+    use utils, only: not_same
     use fieldline_labels, only: modes_t, allocate_modes, calc_rms_mode_number
 
     implicit none
@@ -29,7 +30,7 @@ contains
         real(dp), intent(in) :: found, wanted
         character(len=*), intent(in) :: case_name
 
-        if (abs(found - wanted) > reltol*abs(wanted)) then
+        if (not_same(found, wanted, reltol_in=reltol, abstol_in=0.0_dp)) then
             print *, "test_rms_mode_number failed for ", case_name
             print *, "found: ", found, " expected: ", wanted
             error stop
