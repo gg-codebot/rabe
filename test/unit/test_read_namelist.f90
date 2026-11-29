@@ -14,8 +14,8 @@ program test_read_namelist
                          max_n_fieldlines, &
                          should_calc_shaing_callen, &
                          n_eta
-    use read_precession, only: read_precession_namelist, get_collision_lengths, &
-                               get_collisionality
+    use read_precession, only: read_precession_namelist, get_l_c_grid, &
+                               l_c_to_nu_star
 
     implicit none
 
@@ -192,23 +192,23 @@ program test_read_namelist
         test_failed = .true.
     end if
 
-    ! collision lengths: l_c input is taken as is, nu_star input round trips
+    ! mean free paths: l_c input is taken as is, nu_star input round trips
     call write_precession_file(test_file, "l_c = 100.0, 2000.0")
     call read_precession_namelist(test_file)
-    if (not_same(get_collision_lengths(test_R), [100.0_dp, 2000.0_dp], &
+    if (not_same(get_l_c_grid(test_R), [100.0_dp, 2000.0_dp], &
                  reltol_in=reltol, abstol_in=abstol)) then
         print *, "-------------------------------------------------------------"
         print *, "test_read_namelist failed: l_c input"
-        print *, "found: ", get_collision_lengths(test_R)
+        print *, "found: ", get_l_c_grid(test_R)
         test_failed = .true.
     end if
     call write_precession_file(test_file, "nu_star = 1.0e-3, 2.5e-2")
     call read_precession_namelist(test_file)
-    if (not_same(get_collisionality(test_R, get_collision_lengths(test_R)), &
+    if (not_same(l_c_to_nu_star(test_R, get_l_c_grid(test_R)), &
                  [1.0e-3_dp, 2.5e-2_dp], reltol_in=reltol, abstol_in=abstol)) then
         print *, "-------------------------------------------------------------"
         print *, "test_read_namelist failed: nu_star -> l_c -> nu_star"
-        print *, "found: ", get_collisionality(test_R, get_collision_lengths(test_R))
+        print *, "found: ", l_c_to_nu_star(test_R, get_l_c_grid(test_R))
         test_failed = .true.
     end if
 

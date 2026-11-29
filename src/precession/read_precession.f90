@@ -121,33 +121,33 @@ contains
         close (unit)
     end subroutine read_precession_namelist
 
-    !> Collision lengths l_c [m] of the run: the l_c input, or converted from the
+    !> Mean free paths l_c [m] of the run: the l_c input, or converted from the
     !! nu_star input with the major radius R [m]
-    function get_collision_lengths(R) result(collision_lengths)
+    function get_l_c_grid(R) result(l_c_grid)
         real(dp), intent(in) :: R
-        real(dp), dimension(:), allocatable :: collision_lengths
+        real(dp), dimension(:), allocatable :: l_c_grid
 
         if (size(l_c) > 0) then
-            collision_lengths = l_c
+            l_c_grid = l_c
         else
-            collision_lengths = get_collision_length(R, nu_star)
+            l_c_grid = nu_star_to_l_c(R, nu_star)
         end if
-    end function get_collision_lengths
+    end function get_l_c_grid
 
     !> l_c = pi*R/(2*nu_star) [m]
-    elemental function get_collision_length(R, collisionality) result(collision_length)
-        real(dp), intent(in) :: R, collisionality
-        real(dp) :: collision_length
+    elemental function nu_star_to_l_c(R, nu_star_in) result(l_c_out)
+        real(dp), intent(in) :: R, nu_star_in
+        real(dp) :: l_c_out
 
-        collision_length = pi*R/(2.0_dp*collisionality)
-    end function get_collision_length
+        l_c_out = pi*R/(2.0_dp*nu_star_in)
+    end function nu_star_to_l_c
 
     !> nu_star = pi*R/(2*l_c)
-    elemental function get_collisionality(R, collision_length) result(collisionality)
-        real(dp), intent(in) :: R, collision_length
-        real(dp) :: collisionality
+    elemental function l_c_to_nu_star(R, l_c_in) result(nu_star_out)
+        real(dp), intent(in) :: R, l_c_in
+        real(dp) :: nu_star_out
 
-        collisionality = pi*R/(2.0_dp*collision_length)
-    end function get_collisionality
+        nu_star_out = pi*R/(2.0_dp*l_c_in)
+    end function l_c_to_nu_star
 
 end module read_precession
