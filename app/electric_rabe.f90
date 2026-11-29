@@ -199,9 +199,10 @@ program electric_rabe
             g_off_m_rms(id_l_c) = calc_rms_mode_number(g_off_modes)
             Omega_hat_limits(id_l_c) = get_maximum_valid_precession( &
                                       get_boundary_bounce_length(bounce_integrals), &
-                                      g_off_m_rms(id_l_c)) &
-                                      *abs(bounce_integrals%M_pol*bounce_integrals%iota &
-                                           - bounce_integrals%N_tor)/bounce_integrals%nfp
+                                      g_off_m_rms(id_l_c))* &
+                                      abs(bounce_integrals%M_pol* &
+                                          bounce_integrals%iota - &
+                                          bounce_integrals%N_tor)/bounce_integrals%nfp
         end do
         Omega_hat_lowest_limit(this) = minval(Omega_hat_limits)
         print *, "lowest Omega_hat limit: ", Omega_hat_lowest_limit(this)
