@@ -143,6 +143,8 @@ No system NetCDF library is required.
   are computed. Only a clean build of the same commit reuses the file.
   The file is kept after the run as a cache. `n_eta` in
   `precession_config` sets the eta grid points of the bounce integrals (default 200).
+  `calc_also_incompressible_exb = .true.` there also writes `lambda_off_incompressible`
+  with the incompressible E x B drift E x B/<B^2> as in DKES/MONKES.
 
 ## Code Style
 

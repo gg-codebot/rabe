@@ -72,7 +72,9 @@ program test_zero_precession
 
     call setup_bounce_integrals(field, flock, s_tor, bounce_integrals, &
                                 fieldlines_out=fieldlines)
-    call compute_flux_modes(bounce_integrals, l_c, Omega_hat_zero, flux_modes)
+    call compute_flux_modes(bounce_integrals, l_c, &
+                            Omega_hat_zero*bounce_integrals%avg_bounce_time_weighted, &
+                            flux_modes)
 
     n_modes = n_fieldlines/2 + 1
 

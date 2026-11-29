@@ -8,11 +8,13 @@ module read_precession
     real(dp), dimension(:), allocatable, public, protected :: Omega_hat
     real(dp), dimension(:), allocatable, public, protected :: nu_star
     integer, public, protected :: n_eta ! eta grid points of the bounce integrals
+    logical, public, protected :: calc_also_incompressible_exb
 
     namelist /precession_config/ &
         Omega_hat, &
         nu_star, &
-        n_eta
+        n_eta, &
+        calc_also_incompressible_exb
 
 contains
 
@@ -51,6 +53,7 @@ contains
         allocate (nu_star(n_nu_star_max))
         nu_star = nan_value
         n_eta = 200
+        calc_also_incompressible_exb = .false.
 
         read (unit, nml=precession_config, iostat=ios)
         if (ios /= 0) then

@@ -62,7 +62,9 @@ program test_g_zero_precession
                         /(0.75_dp*field%psi_tor_edge)
 
     call setup_bounce_integrals(field, flock, s_tor, bounce_integrals)
-    call compute_flux_modes(bounce_integrals, l_c, Omega_hat_zero, flux_modes)
+    call compute_flux_modes(bounce_integrals, l_c, &
+                            Omega_hat_zero*bounce_integrals%avg_bounce_time_weighted, &
+                            flux_modes)
 
     n_modes = n_fieldlines/2 + 1
 

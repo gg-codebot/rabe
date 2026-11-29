@@ -11,4 +11,5 @@
     Omega_hat = 0.0d0, 1.0d-3,
     nu_star = 1.0d-3,
     n_eta = 10,
+    calc_also_incompressible_exb = .true.,
 /

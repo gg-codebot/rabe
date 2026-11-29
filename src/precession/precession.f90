@@ -18,6 +18,7 @@ module precession
         real(dp), dimension(:), allocatable :: t, eta
         real(dp), dimension(:), allocatable :: avg_I_j
         real(dp), dimension(:), allocatable :: avg_bounce_time_weighted
+        real(dp), dimension(:), allocatable :: avg_B_squared_bounce_time_weighted
         real(dp), dimension(:), allocatable :: avg_magnetic_drift_weighted
         real(dp), dimension(:, :), allocatable :: radial_drift_sin
         integer :: n_modes
@@ -120,6 +121,8 @@ contains
         allocate (bounce_integrals%avg_bounce_time_weighted(n_grid))
         allocate (bounce_integrals%avg_I_j(n_grid))
         allocate (bounce_integrals%avg_magnetic_drift_weighted(n_grid))
+        allocate (bounce_integrals%avg_B_squared_bounce_time_weighted(n_grid))
+        bounce_integrals%avg_B_squared_bounce_time_weighted = 0.0_dp
         bounce_integrals%avg_bounce_time_weighted = 0.0_dp
         bounce_integrals%avg_I_j = 0.0_dp
         bounce_integrals%avg_magnetic_drift_weighted = 0.0_dp
@@ -130,6 +133,9 @@ contains
                 fieldlines(idx)%grid%bounce_time_weighted
             bounce_integrals%avg_I_j = bounce_integrals%avg_I_j + &
                                        fieldlines(idx)%grid%I_j
+            bounce_integrals%avg_B_squared_bounce_time_weighted = &
+                bounce_integrals%avg_B_squared_bounce_time_weighted + &
+                fieldlines(idx)%grid%B_squared_bounce_time_weighted
             bounce_integrals%avg_magnetic_drift_weighted = &
                 bounce_integrals%avg_magnetic_drift_weighted + &
                 fieldlines(idx)%grid%poloidal_drift_weighted
@@ -143,6 +149,8 @@ contains
         bounce_integrals%avg_bounce_time_weighted = &
             bounce_integrals%avg_bounce_time_weighted/n_fieldlines
         bounce_integrals%avg_I_j = bounce_integrals%avg_I_j/n_fieldlines
+        bounce_integrals%avg_B_squared_bounce_time_weighted = &
+            bounce_integrals%avg_B_squared_bounce_time_weighted/n_fieldlines
 
         bounce_integrals%n_modes = n_fieldlines/2 + 1
         allocate (radial_drift_sin(bounce_integrals%n_modes))
@@ -168,7 +176,11 @@ contains
 
     end subroutine assemble_bounce_integrals
 
-    subroutine compute_flux_modes(bounce_integrals, l_c, Omega_hat, flux_modes)
+    !> Calculate radial flux (modes) of trapped particle region in presence of
+    !! bounce averaged poloidal drift due to magnetic (bonuce_integrals) and
+    !! electric drift.
+    subroutine compute_flux_modes(bounce_integrals, l_c, electric_drift_weighted, &
+                                  flux_modes)
         use splines_instance, only: initialize_splines
         use splines_instance, only: initialize_prefactor
         use splines_instance, only: initialize_radial_drift_spline
@@ -176,16 +188,14 @@ contains
         use splines_instance, only: initialize_startup
         type(bounce_integrals_t), intent(in) :: bounce_integrals
         real(dp), intent(in) :: l_c
-        real(dp), intent(in) :: Omega_hat
+        real(dp), dimension(:), intent(in) :: electric_drift_weighted
+        !! give on same eta grid as bounce_integrals%eta
         real(dp), dimension(:), allocatable, intent(out) :: flux_modes
 
         real(dp), dimension(:), allocatable :: poloidal_drift_weighted
-        real(dp), dimension(:), allocatable :: electric_drift_weighted
         real(dp) :: mode_factor
         integer :: idx
 
-        allocate (electric_drift_weighted(size(bounce_integrals%t)))
-        electric_drift_weighted = Omega_hat*bounce_integrals%avg_bounce_time_weighted
         poloidal_drift_weighted = bounce_integrals%avg_magnetic_drift_weighted + &
                                   electric_drift_weighted
 
@@ -209,7 +219,6 @@ contains
         end do
 
         deallocate (poloidal_drift_weighted)
-        deallocate (electric_drift_weighted)
 
     end subroutine compute_flux_modes
 

@@ -100,7 +100,8 @@ program test_precession_analytic
     do case = 1, n_case
         print *, "Case ", case, " of ", n_case
         print *, "Omega_hat = ", Omega_hat(case)
-        call compute_flux_modes(bounce_integrals, l_c, Omega_hat(case), flux_modes)
+        call compute_flux_modes(bounce_integrals, l_c, Omega_hat(case)* &
+                                bounce_integrals%avg_bounce_time_weighted, flux_modes)
         print *, "Flux modes: ", flux_modes
         flux_1(case) = flux_modes(2)
         A_1(case) = calc_A_m(Omega_hat(case), l_c, 1.0_dp, eps_0, B_0, N_tor)

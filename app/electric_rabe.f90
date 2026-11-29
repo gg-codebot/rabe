@@ -33,7 +33,8 @@ program electric_rabe
     use read_precession, only: read_precession_namelist
     use read_precession, only: Omega_hat, &
                                nu_star, &
-                               n_eta
+                               n_eta, &
+                               calc_also_incompressible_exb
 
     implicit none
 
@@ -76,8 +77,11 @@ program electric_rabe
     integer :: n_nu
     integer :: id_nu
     real(dp) :: l_c
+    real(dp), dimension(:), allocatable :: electric_drift_weighted
     real(dp), dimension(:, :), allocatable :: lambda_off
     real(dp), dimension(:, :, :), allocatable :: lambda_off_modes
+    real(dp), dimension(:, :), allocatable :: lambda_off_incompressible
+    real(dp), dimension(:, :, :), allocatable :: lambda_off_modes_incompressible
 
     type(netcdf_t) :: nc_output
     character(len=*), parameter :: dim_name = "surface"
@@ -95,6 +99,8 @@ program electric_rabe
     n_Omega_hat = size(Omega_hat)
     n_nu = size(nu_star)
     allocate (lambda_off(n_nu, n_Omega_hat))
+    if (calc_also_incompressible_exb) &
+        allocate (lambda_off_incompressible(n_nu, n_Omega_hat))
 
     select case (trim(field_type))
     case ('vmec_nc')
@@ -166,26 +172,59 @@ program electric_rabe
         n_modes = bounce_integrals%n_modes
 
         allocate (lambda_off_modes(n_modes, n_nu, n_Omega_hat))
+        if (calc_also_incompressible_exb) &
+            allocate (lambda_off_modes_incompressible(n_modes, n_nu, n_Omega_hat))
 
         do idx_Omega = 1, n_Omega_hat
             print *, "idx_Omega: ", idx_Omega, " / ", n_Omega_hat
             do id_nu = 1, n_nu
                 l_c = pi*R/(2.0_dp*nu_star(id_nu))
-                call compute_flux_modes(bounce_integrals, l_c, Omega_hat(idx_Omega), &
+                electric_drift_weighted = Omega_hat(idx_Omega)* &
+                                          bounce_integrals%avg_bounce_time_weighted
+                call compute_flux_modes(bounce_integrals, l_c, &
+                                        electric_drift_weighted, &
                                         flux_mode)
                 call get_g_modes_from_fieldlines(flock, l_c, g_off_modes, &
                                                  covariant_factor)
-        lambda_off_modes(:, id_nu, idx_Omega) = pi*g_off_modes%sin_coeffs*flux_mode/average%normalization
+               lambda_off_modes(:, id_nu, idx_Omega) = pi*g_off_modes%sin_coeffs*&
+                                                       flux_mode/average%normalization
                lambda_off(id_nu, idx_Omega) = sum(lambda_off_modes(:, id_nu, idx_Omega))
+
+                ! incompressible E x B drift E x B/<B^2> instead of E x B/B^2;
+                ! so (E x B/<B^2>)_bounce * tau = Omega_hat/<B^2> * (B^2)_bounce * tau
+                if (calc_also_incompressible_exb) then
+                    electric_drift_weighted = Omega_hat(idx_Omega)/ &
+                                              average%B_squared* &
+                                              bounce_integrals% &
+                                              avg_B_squared_bounce_time_weighted
+                    call compute_flux_modes(bounce_integrals, l_c, &
+                                            electric_drift_weighted, flux_mode)
+                    lambda_off_modes_incompressible(:, id_nu, idx_Omega) = &
+                        pi*g_off_modes%sin_coeffs*flux_mode/average%normalization
+                    lambda_off_incompressible(id_nu, idx_Omega) = &
+                        sum(lambda_off_modes_incompressible(:, id_nu, idx_Omega))
+                end if
 
             end do
         end do
+
         lambda_off = lambda_off*0.75_dp/covariant_factor
         lambda_off_modes = lambda_off_modes*0.75_dp/covariant_factor
+        if (calc_also_incompressible_exb) then
+            lambda_off_incompressible = lambda_off_incompressible* &
+                                        0.75_dp/covariant_factor
+            lambda_off_modes_incompressible = lambda_off_modes_incompressible* &
+                                              0.75_dp/covariant_factor
+        end if
         if (field%has_nabla_s) then
             average_nabla_s = calc_average_nabla_s(flock, field)
             lambda_off = lambda_off/average_nabla_s
             lambda_off_modes = lambda_off_modes/average_nabla_s
+            if (calc_also_incompressible_exb) then
+                lambda_off_incompressible = lambda_off_incompressible/average_nabla_s
+                lambda_off_modes_incompressible = &
+                    lambda_off_modes_incompressible/average_nabla_s
+            end if
         end if
 
         deallocate (fieldlines_precession)
@@ -244,6 +283,20 @@ program electric_rabe
                             "per-mode contribution to lambda_off")
     call nc_output%add_attr("lambda_off_modes", "unit", &
                             "[1]")
+    if (calc_also_incompressible_exb) then
+        call nc_output%add_real_2d("lambda_off_incompressible", "collisionality", &
+                                   "precession_frequency")
+        call nc_output%add_attr("lambda_off_incompressible", "long_name", &
+                                "lambda_off with the incompressible E x B drift "// &
+                                "E x B/<B^2> as in DKES/MONKES")
+        call nc_output%add_attr("lambda_off_incompressible", "unit", "[1]")
+        call nc_output%add_real_3d("lambda_off_modes_incompressible", &
+                                   "label_mode", "collisionality", &
+                                   "precession_frequency")
+        call nc_output%add_attr("lambda_off_modes_incompressible", "long_name", &
+                                "per-mode contribution to lambda_off_incompressible")
+        call nc_output%add_attr("lambda_off_modes_incompressible", "unit", "[1]")
+    end if
 
     call nc_output%add_real_1d("nu_star_crit", dim_name)
     call nc_output%add_attr("nu_star_crit", "long_name", &
@@ -264,6 +317,12 @@ program electric_rabe
     call nc_output%write_real_2d("lambda_off", lambda_off)
     call nc_output%write_real_1d("mode_numbers", g_off_modes%mode_numbers)
     call nc_output%write_real_3d("lambda_off_modes", lambda_off_modes)
+    if (calc_also_incompressible_exb) then
+        call nc_output%write_real_2d("lambda_off_incompressible", &
+                                     lambda_off_incompressible)
+        call nc_output%write_real_3d("lambda_off_modes_incompressible", &
+                                     lambda_off_modes_incompressible)
+    end if
     call nc_output%write_real_1d("Omega_hat", Omega_hat)
     call nc_output%write_real_1d("nu_star", nu_star)
     call nc_output%write_real_1d("nu_star_crit", nu_star_crit)
