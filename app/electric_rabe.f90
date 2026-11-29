@@ -190,13 +190,14 @@ program electric_rabe
         allocate (g_off_mode_coeffs(n_modes, n_l_c))
 
         ! estimate maximum precession where solution in boundary layer is untouched
-        ! using the characterisitic mode (e.g. via RMS) of the solution
-        tau_b = get_boundary_bouce_time(bounce_integrals)
+        ! using the characteristic mode (e.g. via RMS) of the solution
+        tau_b = get_boundary_bounce_time(bounce_integrals)
         do id_l_c = 1, n_l_c
             call get_g_modes_from_fieldlines(flock, l_c(id_l_c), g_off_modes, &
                                              covariant_factor)
             g_off_m_rms(id_l_c) = calc_rms_mode_number(g_off_modes)
-            Omega_hat_limits(id_l_c) = get_max_valid_Omega_hat(tau_b, g_off_m_rms(id_l_c))
+            Omega_hat_limits(id_l_c) = get_max_valid_Omega_hat(tau_b, &
+                                                               g_off_m_rms(id_l_c))
             g_off_mode_coeffs(:, id_l_c) = g_off_modes%sin_coeffs ! for diagnostics
         end do
         ! Express limit of validity in terms of POLOIDAL instead of LINE LABEL drift
