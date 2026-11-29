@@ -280,10 +280,12 @@ program electric_rabe
     call nc_output%def_dim("collisionality", n_nu)
     call nc_output%add_real_1d("nu_star", "collisionality")
     call nc_output%add_attr("nu_star", "long_name", &
-                            "collisionality pi*R/(2*l_c) with the major radius R of this file")
+                            "collisionality pi*R/(2*l_c) with the major radius "// &
+                            "R of this file")
     call nc_output%add_real_1d("l_c", "collisionality")
     call nc_output%add_attr("l_c", "long_name", &
-                            "collision length l_c = pi*R/(2*nu_star); independent of the choice of R")
+                            "collision length l_c = pi*R/(2*nu_star); "// &
+                            "independent of the choice of R")
     call nc_output%add_attr("l_c", "unit", "[m]")
     call nc_output%def_dim("precession_frequency", n_Omega_hat)
     call nc_output%add_real_1d("Omega_hat", "precession_frequency")
@@ -327,7 +329,8 @@ program electric_rabe
                             "[1]")
     call nc_output%add_real_1d("l_c_crit", dim_name)
     call nc_output%add_attr("l_c_crit", "long_name", &
-                            "upper collision length limit for validity of asymptotic model")
+                            "upper collision length limit for validity of "// &
+                            "asymptotic model")
     call nc_output%add_attr("l_c_crit", "unit", "[m]")
     call nc_output%add_int_1d("err_flag", dim_name)
     call nc_output%add_attr("err_flag", "long_name", &
