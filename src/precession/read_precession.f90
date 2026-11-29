@@ -1,5 +1,5 @@
 module read_precession
-    use constants, only: dp
+    use constants, only: dp, pi
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
 
@@ -72,22 +72,22 @@ contains
         n_nu_star = count(.not. ieee_is_nan(nu_star))
         n_l_c = count(.not. ieee_is_nan(l_c))
         if (n_nu_star == 0 .and. n_l_c == 0) then
-            print *, "Error in read_reprecession_namelist: ", &
+            print *, "Error in read_precession_namelist: ", &
                 "neither nu_star nor l_c values provided in namelist"
             error stop
         end if
         if (n_nu_star > 0 .and. n_l_c > 0) then
-            print *, "Error in read_reprecession_namelist: ", &
+            print *, "Error in read_precession_namelist: ", &
                 "give either nu_star or l_c, not both"
             error stop
         end if
         if (max(n_nu_star, n_l_c) >= n_nu_star_max) then
-            print *, "Error in read_reprecession_namelist: ", &
+            print *, "Error in read_precession_namelist: ", &
                 "too many nu_star or l_c values provided in namelist"
             error stop
         end if
         if (any(l_c(1:n_l_c) <= 0.0_dp)) then
-            print *, "Error in read_reprecession_namelist: l_c must be positive"
+            print *, "Error in read_precession_namelist: l_c must be positive"
             error stop
         end if
         if (allocated(nu_star_temp)) deallocate (nu_star_temp)
@@ -106,7 +106,7 @@ contains
 
         n_Omega_hat = count(.not. ieee_is_nan(Omega_hat))
         if (n_Omega_hat >= n_Omega_hat_max) then
-            print *, "Error in read_reprecession_namelist: ", &
+            print *, "Error in read_precession_namelist: ", &
                 "too many Omega_hat values provided in namelist"
             error stop
         end if
@@ -120,5 +120,34 @@ contains
 
         close (unit)
     end subroutine read_precession_namelist
+
+    !> Collision lengths l_c [m] of the run: the l_c input, or converted from the
+    !! nu_star input with the major radius R [m]
+    function get_collision_lengths(R) result(collision_lengths)
+        real(dp), intent(in) :: R
+        real(dp), dimension(:), allocatable :: collision_lengths
+
+        if (size(l_c) > 0) then
+            collision_lengths = l_c
+        else
+            collision_lengths = get_collision_length(R, nu_star)
+        end if
+    end function get_collision_lengths
+
+    !> l_c = pi*R/(2*nu_star) [m]
+    elemental function get_collision_length(R, collisionality) result(collision_length)
+        real(dp), intent(in) :: R, collisionality
+        real(dp) :: collision_length
+
+        collision_length = pi*R/(2.0_dp*collisionality)
+    end function get_collision_length
+
+    !> nu_star = pi*R/(2*l_c)
+    elemental function get_collisionality(R, collision_length) result(collisionality)
+        real(dp), intent(in) :: R, collision_length
+        real(dp) :: collisionality
+
+        collisionality = pi*R/(2.0_dp*collision_length)
+    end function get_collisionality
 
 end module read_precession

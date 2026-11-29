@@ -14,6 +14,8 @@ program test_read_namelist
                          max_n_fieldlines, &
                          should_calc_shaing_callen, &
                          n_eta
+    use read_precession, only: read_precession_namelist, get_collision_lengths, &
+                               get_collisionality
 
     implicit none
 
@@ -32,6 +34,7 @@ program test_read_namelist
     integer, parameter :: test_max_n_fieldlines = 10
     logical, parameter :: test_should_calc_shaing_callen = .true.
     integer, parameter :: test_n_eta = 11
+    real(dp), parameter :: test_R = 7.3_dp
 
     test_failed = .false.
 
@@ -189,6 +192,26 @@ program test_read_namelist
         test_failed = .true.
     end if
 
+    ! collision lengths: l_c input is taken as is, nu_star input round trips
+    call write_precession_file(test_file, "l_c = 100.0, 2000.0")
+    call read_precession_namelist(test_file)
+    if (not_same(get_collision_lengths(test_R), [100.0_dp, 2000.0_dp], &
+                 reltol_in=reltol, abstol_in=abstol)) then
+        print *, "-------------------------------------------------------------"
+        print *, "test_read_namelist failed: l_c input"
+        print *, "found: ", get_collision_lengths(test_R)
+        test_failed = .true.
+    end if
+    call write_precession_file(test_file, "nu_star = 1.0e-3, 2.5e-2")
+    call read_precession_namelist(test_file)
+    if (not_same(get_collisionality(test_R, get_collision_lengths(test_R)), &
+                 [1.0e-3_dp, 2.5e-2_dp], reltol_in=reltol, abstol_in=abstol)) then
+        print *, "-------------------------------------------------------------"
+        print *, "test_read_namelist failed: nu_star -> l_c -> nu_star"
+        print *, "found: ", get_collisionality(test_R, get_collision_lengths(test_R))
+        test_failed = .true.
+    end if
+
     call remove_test_file(test_file)
 
     if (test_failed) error stop
@@ -270,6 +293,19 @@ contains
         close (unit)
 
     end subroutine write_test_file
+
+    subroutine write_precession_file(filename, collisionality_line)
+        character(len=*), intent(in) :: filename, collisionality_line
+
+        integer :: unit
+
+        open (newunit=unit, file=filename, status="replace")
+        write (unit, "(A)") "&precession_config"
+        write (unit, "(A)") "Omega_hat = 0.0,"
+        write (unit, "(A)") collisionality_line
+        write (unit, "(A)") "/"
+        close (unit)
+    end subroutine write_precession_file
 
     subroutine remove_test_file(filename)
         character(len=*), intent(in) :: filename
