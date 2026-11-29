@@ -31,8 +31,8 @@ program electric_rabe
                          s_tor, &
                          max_n_fieldlines
     use read_precession, only: read_precession_namelist
+    use read_precession, only: get_l_c_grid, nu_star_to_l_c, l_c_to_nu_star
     use read_precession, only: Omega_hat, &
-                               nu_star, &
                                n_eta, &
                                calc_also_incompressible_exb
 
@@ -59,6 +59,7 @@ program electric_rabe
 
     real(dp) :: covariant_factor
     real(dp), dimension(:), allocatable :: nu_star_crit
+    real(dp), dimension(:), allocatable :: l_c_crit
     integer, dimension(:), allocatable :: err_flag
 
     type(fieldline_for_precession_t), dimension(:), allocatable :: fieldlines_precession
@@ -74,9 +75,9 @@ program electric_rabe
     logical, dimension(:), allocatable :: is_complete
     integer :: n_Omega_hat
     integer :: idx_Omega
-    integer :: n_nu
-    integer :: id_nu
-    real(dp) :: l_c
+    integer :: n_l_c
+    integer :: id_l_c
+    real(dp), dimension(:), allocatable :: l_c
     real(dp), dimension(:), allocatable :: electric_drift_weighted
     real(dp), dimension(:, :), allocatable :: lambda_off
     real(dp), dimension(:, :, :), allocatable :: lambda_off_modes
@@ -95,12 +96,9 @@ program electric_rabe
         error stop "Error: only one surface allowed!"
     end if
     allocate (nu_star_crit(n_stor))
+    allocate (l_c_crit(n_stor))
     allocate (err_flag(n_stor))
     n_Omega_hat = size(Omega_hat)
-    n_nu = size(nu_star)
-    allocate (lambda_off(n_nu, n_Omega_hat))
-    if (calc_also_incompressible_exb) &
-        allocate (lambda_off_incompressible(n_nu, n_Omega_hat))
 
     select case (trim(field_type))
     case ('vmec_nc')
@@ -128,6 +126,11 @@ program electric_rabe
         covariant_factor = (B_phi_covariant + B_theta_covariant*iota)
         call calc_surface_averages(flock, average)
         R = field%R
+        l_c = get_l_c_grid(R)
+        n_l_c = size(l_c)
+        allocate (lambda_off(n_l_c, n_Omega_hat))
+        if (calc_also_incompressible_exb) &
+            allocate (lambda_off_incompressible(n_l_c, n_Omega_hat))
 
 ! --------------------------------------------------------------------------
         call make_fieldlines_for_precession(field, flock, fieldlines_precession, n_eta)
@@ -171,24 +174,24 @@ program electric_rabe
         call assemble_bounce_integrals(fieldlines_precession, bounce_integrals)
         n_modes = bounce_integrals%n_modes
 
-        allocate (lambda_off_modes(n_modes, n_nu, n_Omega_hat))
+        allocate (lambda_off_modes(n_modes, n_l_c, n_Omega_hat))
         if (calc_also_incompressible_exb) &
-            allocate (lambda_off_modes_incompressible(n_modes, n_nu, n_Omega_hat))
+            allocate (lambda_off_modes_incompressible(n_modes, n_l_c, n_Omega_hat))
 
         do idx_Omega = 1, n_Omega_hat
             print *, "idx_Omega: ", idx_Omega, " / ", n_Omega_hat
-            do id_nu = 1, n_nu
-                l_c = pi*R/(2.0_dp*nu_star(id_nu))
+            do id_l_c = 1, n_l_c
                 electric_drift_weighted = Omega_hat(idx_Omega)* &
                                           bounce_integrals%avg_bounce_time_weighted
-                call compute_flux_modes(bounce_integrals, l_c, &
+                call compute_flux_modes(bounce_integrals, l_c(id_l_c), &
                                         electric_drift_weighted, &
                                         flux_mode)
-                call get_g_modes_from_fieldlines(flock, l_c, g_off_modes, &
+                call get_g_modes_from_fieldlines(flock, l_c(id_l_c), g_off_modes, &
                                                  covariant_factor)
-               lambda_off_modes(:, id_nu, idx_Omega) = pi*g_off_modes%sin_coeffs*&
+               lambda_off_modes(:, id_l_c, idx_Omega) = pi*g_off_modes%sin_coeffs*&
                                                        flux_mode/average%normalization
-               lambda_off(id_nu, idx_Omega) = sum(lambda_off_modes(:, id_nu, idx_Omega))
+                lambda_off(id_l_c, idx_Omega) = &
+                    sum(lambda_off_modes(:, id_l_c, idx_Omega))
 
                 ! incompressible E x B drift E x B/<B^2> instead of E x B/B^2;
                 ! so (E x B/<B^2>)_bounce * tau = Omega_hat/<B^2> * (B^2)_bounce * tau
@@ -197,12 +200,12 @@ program electric_rabe
                                               average%B_squared* &
                                               bounce_integrals% &
                                               avg_B_squared_bounce_time_weighted
-                    call compute_flux_modes(bounce_integrals, l_c, &
+                    call compute_flux_modes(bounce_integrals, l_c(id_l_c), &
                                             electric_drift_weighted, flux_mode)
-                    lambda_off_modes_incompressible(:, id_nu, idx_Omega) = &
+                    lambda_off_modes_incompressible(:, id_l_c, idx_Omega) = &
                         pi*g_off_modes%sin_coeffs*flux_mode/average%normalization
-                    lambda_off_incompressible(id_nu, idx_Omega) = &
-                        sum(lambda_off_modes_incompressible(:, id_nu, idx_Omega))
+                    lambda_off_incompressible(id_l_c, idx_Omega) = &
+                        sum(lambda_off_modes_incompressible(:, id_l_c, idx_Omega))
                 end if
 
             end do
@@ -233,6 +236,7 @@ program electric_rabe
 ! --------------------------------------------------------------------------
 
         nu_star_crit(this) = calc_nu_star_crit(flock, R)
+        l_c_crit(this) = nu_star_to_l_c(R, nu_star_crit(this))
 
         print *, "s_tor: ", s_tor(this)
 
@@ -261,8 +265,15 @@ program electric_rabe
     call nc_output%add_attr("s_tor", "unit", &
                             "[1]")
 
-    call nc_output%def_dim("collisionality", n_nu)
+    call nc_output%def_dim("collisionality", n_l_c)
     call nc_output%add_real_1d("nu_star", "collisionality")
+    call nc_output%add_attr("nu_star", "long_name", &
+                            "collisionality pi*R/(2*l_c) with the major radius "// &
+                            "R of this file")
+    call nc_output%add_real_1d("l_c", "collisionality")
+    call nc_output%add_attr("l_c", "long_name", &
+                            "mean free path l_c = pi*R/(2*nu_star)")
+    call nc_output%add_attr("l_c", "unit", "[m]")
     call nc_output%def_dim("precession_frequency", n_Omega_hat)
     call nc_output%add_real_1d("Omega_hat", "precession_frequency")
 
@@ -303,6 +314,10 @@ program electric_rabe
                           "lower collisionality limit for validity of asymptotic model")
     call nc_output%add_attr("nu_star_crit", "unit", &
                             "[1]")
+    call nc_output%add_real_1d("l_c_crit", dim_name)
+    call nc_output%add_attr("l_c_crit", "long_name", &
+                            "nu_star_crit expressed in upper mean free path limit")
+    call nc_output%add_attr("l_c_crit", "unit", "[m]")
     call nc_output%add_int_1d("err_flag", dim_name)
     call nc_output%add_attr("err_flag", "long_name", &
                             "1 if violation of omnigeneity is too strong, 0 otherwise")
@@ -324,8 +339,10 @@ program electric_rabe
                                      lambda_off_modes_incompressible)
     end if
     call nc_output%write_real_1d("Omega_hat", Omega_hat)
-    call nc_output%write_real_1d("nu_star", nu_star)
+    call nc_output%write_real_1d("nu_star", l_c_to_nu_star(field%R, l_c))
+    call nc_output%write_real_1d("l_c", l_c)
     call nc_output%write_real_1d("nu_star_crit", nu_star_crit)
+    call nc_output%write_real_1d("l_c_crit", l_c_crit)
     call nc_output%write_int_1d("err_flag", err_flag)
     call nc_output%write_real_1d("s_tor", s_tor)
     call nc_output%write_real("R", field%R)
@@ -333,6 +350,7 @@ program electric_rabe
 
     if (allocated(lambda_off_modes)) deallocate (lambda_off_modes)
     if (allocated(nu_star_crit)) deallocate (nu_star_crit)
+    if (allocated(l_c_crit)) deallocate (l_c_crit)
     if (allocated(err_flag)) deallocate (err_flag)
 
 contains
