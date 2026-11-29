@@ -85,8 +85,8 @@ program electric_rabe
     real(dp), dimension(:, :, :), allocatable :: lambda_off_modes
     real(dp), dimension(:, :), allocatable :: lambda_off_incompressible
     real(dp), dimension(:, :, :), allocatable :: lambda_off_modes_incompressible
-    ! rms mode number of g_off over the field line label, the poloidal
-    ! precession limit per collisionality and the lowest of them
+
+    real(dp) :: tau_b
     real(dp), dimension(:), allocatable :: g_off_m_rms
     real(dp), dimension(:, :), allocatable :: g_off_mode_coeffs
     real(dp), dimension(:), allocatable :: Omega_hat_limits
@@ -189,21 +189,22 @@ program electric_rabe
             allocate (lambda_off_modes_incompressible(n_modes, n_l_c, n_Omega_hat))
         allocate (g_off_mode_coeffs(n_modes, n_l_c))
 
-        ! g_off without precession does not depend on Omega_hat; the limit in
-        ! the label xi_0 is converted to the poloidal convention of the input
-        ! (xi_0 drifts by Omega_hat nfp/(M iota - N), see compute_flux_modes)
+        ! estimate maximum precession where solution in boundary layer is untouched
+        ! using the characterisitic mode (e.g. via RMS) of the solution
+        tau_b = get_boundary_bouce_time(bounce_integrals)
         do id_l_c = 1, n_l_c
             call get_g_modes_from_fieldlines(flock, l_c(id_l_c), g_off_modes, &
                                              covariant_factor)
-            g_off_mode_coeffs(:, id_l_c) = g_off_modes%sin_coeffs
             g_off_m_rms(id_l_c) = calc_rms_mode_number(g_off_modes)
-            Omega_hat_limits(id_l_c) = get_max_valid_Omega_hat( &
-                                      get_boundary_bounce_time(bounce_integrals), &
-                                      g_off_m_rms(id_l_c))* &
-                                      abs(bounce_integrals%M_pol* &
-                                          bounce_integrals%iota - &
-                                          bounce_integrals%N_tor)/bounce_integrals%nfp
+            Omega_hat_limits(id_l_c) = get_max_valid_Omega_hat(tau_b, g_off_m_rms(id_l_c))
+            g_off_mode_coeffs(:, id_l_c) = g_off_modes%sin_coeffs ! for diagnostics
         end do
+        ! Express limit of validity in terms of POLOIDAL instead of LINE LABEL drift
+        ! requires conversion with abs(dtheta/dxi_0) = abs(nfp/(M iota - N))
+        Omega_hat_limits = Omega_hat_limits*&
+                            abs(bounce_integrals%M_pol* bounce_integrals%iota - &
+                            bounce_integrals%N_tor)/&
+                            bounce_integrals%nfp
         Omega_hat_lowest_limit(this) = minval(Omega_hat_limits)
         print *, "lowest Omega_hat limit: ", Omega_hat_lowest_limit(this)
 
