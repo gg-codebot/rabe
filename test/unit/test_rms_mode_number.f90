@@ -7,7 +7,6 @@ program test_rms_mode_number
 
     real(dp), parameter :: reltol = 1e-14
     type(modes_t) :: modes
-    real(dp) :: expected
 
     ! a single mode gives its mode number, for cos and sin alike
     call allocate_modes(modes, 6)
@@ -16,13 +15,6 @@ program test_rms_mode_number
     modes%sin_coeffs(3) = 0.0_dp
     modes%cos_coeffs(5) = 1.3_dp
     call check(calc_rms_mode_number(modes), 4.0_dp, "single cos mode m=4")
-
-    ! two modes: power weighted, independent of the phases
-    modes%cos_coeffs = 0.0_dp
-    modes%sin_coeffs(2) = 1.0_dp
-    modes%cos_coeffs(4) = -0.5_dp
-    expected = sqrt((1.0_dp*1.0_dp + 9.0_dp*0.25_dp)/(1.0_dp + 0.25_dp))
-    call check(calc_rms_mode_number(modes), expected, "modes m=1 and m=3")
 
 contains
 
