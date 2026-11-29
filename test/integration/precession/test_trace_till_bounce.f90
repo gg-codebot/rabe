@@ -27,7 +27,7 @@ program test_trace_till_bounce
                                radial_spline_order=5, &
                                angular_spline_order=5, &
                                grid_refinement=5, &
-                               use_B_r_covariant=.false.)
+                               skip_B_r_covariant=.true.)
 
     test_failed = .false.
 

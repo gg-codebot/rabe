@@ -98,8 +98,14 @@ program main
                                       split_maxima(this))
         if (len_trim(flocks_dir) > 0) call write_flock(flock, this, flocks_dir)
 
-        dr_dAtheta = calc_gradient_scaling_factor_r_eff(flock, field%psi_tor_edge, &
-                                                        nint(sign_sqrtg))
+        if (field%has_nabla_s) then
+            dr_dAtheta = calc_gradient_scaling_factor_r_eff(flock, field, &
+                                                            nint(sign_sqrtg))
+        else
+            ! used radial label is normalized toroidal flux s, so
+            ! ds/dAtheta = sign_sqrtg*ds/dpsi_tor = sign_sqrtg/field%psi_tor_edge
+            dr_dAtheta = sign_sqrtg/field%psi_tor_edge
+        end if
         R = field%R
         call calc_offset_coefficients(flock, R, dr_dAtheta, &
                                       Lambda_A(this), Lambda_B(this))
@@ -141,6 +147,16 @@ program main
     call nc_output%add_global_attribute("definition", &
                           "lambda^{off}_bB = Lambda_A/sqrt(nu_star) + Lambda_B/nu_star")
     call nc_output%add_global_attribute("git_hash", git_hash)
+    if (field%has_nabla_s) then
+        call nc_output%add_global_attribute("radial_label", &
+            "coefficients are per gradient of the effective radius "// &
+            "r, dV/dr = S (V: enclosed volume, S: flux surface area)")
+    else
+        call nc_output%add_global_attribute("radial_label", &
+            "coefficients are per gradient of the normalized "// &
+            "toroidal flux s; the field provides no |grad s| for "// &
+            "the effective radius")
+    end if
     call nc_output%def_dim(dim_name, n_stor)
     call nc_output%add_real_1d("s_tor", dim_name)
     call nc_output%add_attr("s_tor", "long_name", &
@@ -255,8 +271,7 @@ contains
                                        "B_max_left", "B_max_right", "delta_eta", &
                                        "delta_aspect_ratio", "radial_drift", &
                                        "integral_lambda_b_over_B_squared", &
-                                       "integral_one_over_B_squared", &
-                                       "integral_nabla_s_over_B_squared"]
+                                       "integral_one_over_B_squared"]
         integer :: i
 
         write (name, '(a,i4.4,a)') "flock_", k, ".nc"
@@ -299,8 +314,6 @@ contains
                                   f%integral_lambda_b_over_B_squared)
             call nc%write_real_1d("integral_one_over_B_squared", &
                                   f%integral_one_over_B_squared)
-            call nc%write_real_1d("integral_nabla_s_over_B_squared", &
-                                  f%integral_nabla_s_over_B_squared)
         end associate
         call nc%close()
     end subroutine write_flock

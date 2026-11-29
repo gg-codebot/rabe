@@ -17,7 +17,7 @@ program electric_rabe
     use fieldline_labels, only: modes_t
 
     use surface_average_mod, only: surface_average_t, calc_surface_averages
-    use coefficients, only: calc_nu_star_crit
+    use coefficients, only: calc_nu_star_crit, calc_average_nabla_s
     use netcdf_mod, only: netcdf_t
     use fieldline_labels, only: fieldline_modes_t, fourier_transform_over_label
     use git_version, only: git_hash
@@ -48,6 +48,7 @@ program electric_rabe
 
     real(dp) :: R ![m]
     type(surface_average_t) :: average
+    real(dp) :: average_nabla_s
     real(dp) :: iota
     real(dp) :: B_theta_covariant, B_phi_covariant
     real(dp) :: nfp
@@ -179,8 +180,13 @@ program electric_rabe
 
             end do
         end do
-        lambda_off = lambda_off*0.75_dp/covariant_factor/average%nabla_s
- lambda_off_modes = lambda_off_modes*0.75_dp/covariant_factor/average%nabla_s
+        lambda_off = lambda_off*0.75_dp/covariant_factor
+        lambda_off_modes = lambda_off_modes*0.75_dp/covariant_factor
+        if (field%has_nabla_s) then
+            average_nabla_s = calc_average_nabla_s(flock, field)
+            lambda_off = lambda_off/average_nabla_s
+            lambda_off_modes = lambda_off_modes/average_nabla_s
+        end if
 
         deallocate (fieldlines_precession)
         deallocate (is_complete)
@@ -199,6 +205,16 @@ program electric_rabe
     call nc_output%add_global_attribute("definition", &
                                         "lambda^{off}_bB = ?")
     call nc_output%add_global_attribute("git_hash", git_hash)
+    if (field%has_nabla_s) then
+        call nc_output%add_global_attribute("radial_label", &
+            "coefficients are per gradient of the effective radius "// &
+            "r, dV/dr = S (V: enclosed volume, S: flux surface area)")
+    else
+        call nc_output%add_global_attribute("radial_label", &
+            "coefficients are per gradient of the normalized "// &
+            "toroidal flux s; the field provides no |grad s| for "// &
+            "the effective radius")
+    end if
     call nc_output%def_dim(dim_name, n_stor)
     call nc_output%add_real_1d("s_tor", dim_name)
     call nc_output%add_attr("s_tor", "long_name", &

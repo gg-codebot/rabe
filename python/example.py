@@ -29,9 +29,7 @@ for s in S_TOR:
 
     flock = FlockOfFieldlines(MAX_N_FIELDLINES, iota, field, M_POL, N_TOR, nfp)
 
-    dr_datheta = flock.calc_gradient_scaling_factor_r_eff(
-        field.psi_tor_edge, SIGN_SQRTG
-    )
+    dr_datheta = flock.calc_gradient_scaling_factor_r_eff(field, SIGN_SQRTG)
     lambda_a, lambda_b = flock.calc_offset_coefficients(field.r, dr_datheta)
 
     nu_star_crit = flock.calc_nu_star_crit(field.r)
