@@ -69,7 +69,7 @@ module field_base
         procedure(evaluate), deferred :: evaluate
     end type field_3D_t
 
-    interface
+    abstract interface
         subroutine evaluate(self, x, bmod, sqrtg, bder, &
                             hcovar, hctrvr, hcurl)
             import :: field_3D_t, dp
