@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795974934832,
+  "lastUpdate": 1798481208362,
   "repoUrl": "https://github.com/gg-codebot/rabe",
   "entries": {
     "Benchmark": [
@@ -34,6 +34,41 @@ window.BENCHMARK_DATA = {
           {
             "name": "execution time (current, Release)",
             "value": 25460,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "albert@tugraz.at",
+            "name": "Christopher Albert",
+            "username": "krystophny"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "062dc9dd5c079f57daf171864019daaea7b41bdd",
+          "message": "Pin libneo to af9da0d and fix the tests and flang build (#165)\n\n* Initialise xi_0 in the fieldline test and print restart errors as one record\n\ntest_integration_along_fieldline read the uninitialised xi_0 of its field\nline; with libneo 9f7e77f the CI runner found 999 maxima at 6.5e160 instead\nof 2. The restart mismatch message was list-directed, which flang wraps\nbefore the text TestSavedBounceIntegralsMismatch looks for.\n\n* Link myplot_lib where test_find_turning_points uses it\n\nflang resolves module files only through the targets a test links;\ngfortran found myplot_module.mod by accident.\n\n* Pin libneo to af9da0d with the legacy Boozer construction and build with flang",
+          "timestamp": "2026-12-16T18:20:32Z",
+          "tree_id": "11178bde5cd720dfb10a5ada03414ca74cf1924a",
+          "url": "https://github.com/gg-codebot/rabe/commit/062dc9dd5c079f57daf171864019daaea7b41bdd"
+        },
+        "date": 1798481207526,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "execution time ratio (current/baseline)",
+            "value": 0.9908,
+            "unit": "ratio",
+            "extra": "current: 31170 ms, baseline: 31460 ms"
+          },
+          {
+            "name": "execution time (current, Release)",
+            "value": 31170,
             "unit": "ms"
           }
         ]
