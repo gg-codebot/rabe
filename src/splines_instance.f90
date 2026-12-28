@@ -66,8 +66,8 @@ contains
             y = y/maxval(abs(y(1:4)))
         end do
 
-        scaler = -i/complex(y(3), -y(1))
-        flux_mode = real(i*scaler*complex(y(6), -y(5)))
+        scaler = -i/cmplx(y(3), -y(1), kind=dp)
+        flux_mode = real(i*scaler*cmplx(y(6), -y(5), kind=dp))
     end subroutine get_flux_mode
 
     subroutine get_startup(y_startup, t_start, eps_t)

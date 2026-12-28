@@ -94,7 +94,7 @@
 
             <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
               <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                 title=" 0.9% of total for source files.">47 statements</a>
+                 title=" 1.0% of total for source files.">48 statements</a>
             </li>
 
             <li class="list-inline-item" id="source-file">
@@ -607,16 +607,21 @@ can be.
 <a id="ln-55" name="ln-55" href="#ln-55"></a>
 <a id="ln-56" name="ln-56" href="#ln-56"></a><span class="w">        </span><span class="n">lambda_squared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_dp</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">B</span><span class="o">*</span><span class="n">eta</span>
 <a id="ln-57" name="ln-57" href="#ln-57"></a>
-<a id="ln-58" name="ln-58" href="#ln-58"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lambda_squared</span><span class="w"> </span><span class="p">.</span><span class="n">lt</span><span class="p">.</span><span class="w"> </span><span class="mf">0.0_dp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
-<a id="ln-59" name="ln-59" href="#ln-59"></a><span class="k">            print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"Square of pitch parameter (1 - B*eta) is negative!"</span>
-<a id="ln-60" name="ln-60" href="#ln-60"></a><span class="w">            </span><span class="k">print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"B: "</span><span class="p">,</span><span class="w"> </span><span class="n">B</span>
-<a id="ln-61" name="ln-61" href="#ln-61"></a><span class="w">            </span><span class="k">print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"eta: "</span><span class="p">,</span><span class="w"> </span><span class="n">eta</span>
-<a id="ln-62" name="ln-62" href="#ln-62"></a><span class="w">            </span><span class="k">print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"(1 - B*eta): "</span><span class="p">,</span><span class="w"> </span><span class="n">lambda_squared</span>
-<a id="ln-63" name="ln-63" href="#ln-63"></a><span class="w">            </span><span class="k">error stop</span>
-<a id="ln-64" name="ln-64" href="#ln-64"></a><span class="k">        end if</span>
-<a id="ln-65" name="ln-65" href="#ln-65"></a><span class="k">    end function </span><span class="n">calc_lambda_squared</span>
-<a id="ln-66" name="ln-66" href="#ln-66"></a>
-<a id="ln-67" name="ln-67" href="#ln-67"></a><span class="k">end module </span><span class="n">fieldline_integrands</span>
+<a id="ln-58" name="ln-58" href="#ln-58"></a><span class="w">        </span><span class="c">! At a turning point B*eta = 1 holds exactly, so round-off may leave a</span>
+<a id="ln-59" name="ln-59" href="#ln-59"></a><span class="w">        </span><span class="c">! negative residue of a few ulp.</span>
+<a id="ln-60" name="ln-60" href="#ln-60"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lambda_squared</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.0_dp</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-61" name="ln-61" href="#ln-61"></a><span class="w">            </span><span class="n">lambda_squared</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="mf">6.0_dp</span><span class="o">*</span><span class="nb">epsilon</span><span class="p">(</span><span class="mf">1.0_dp</span><span class="p">))</span><span class="w"> </span><span class="n">lambda_squared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_dp</span>
+<a id="ln-62" name="ln-62" href="#ln-62"></a>
+<a id="ln-63" name="ln-63" href="#ln-63"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lambda_squared</span><span class="w"> </span><span class="p">.</span><span class="n">lt</span><span class="p">.</span><span class="w"> </span><span class="mf">0.0_dp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<a id="ln-64" name="ln-64" href="#ln-64"></a><span class="k">            print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"Square of pitch parameter (1 - B*eta) is negative!"</span>
+<a id="ln-65" name="ln-65" href="#ln-65"></a><span class="w">            </span><span class="k">print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"B: "</span><span class="p">,</span><span class="w"> </span><span class="n">B</span>
+<a id="ln-66" name="ln-66" href="#ln-66"></a><span class="w">            </span><span class="k">print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"eta: "</span><span class="p">,</span><span class="w"> </span><span class="n">eta</span>
+<a id="ln-67" name="ln-67" href="#ln-67"></a><span class="w">            </span><span class="k">print</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s2">"(1 - B*eta): "</span><span class="p">,</span><span class="w"> </span><span class="n">lambda_squared</span>
+<a id="ln-68" name="ln-68" href="#ln-68"></a><span class="w">            </span><span class="k">error stop</span>
+<a id="ln-69" name="ln-69" href="#ln-69"></a><span class="k">        end if</span>
+<a id="ln-70" name="ln-70" href="#ln-70"></a><span class="k">    end function </span><span class="n">calc_lambda_squared</span>
+<a id="ln-71" name="ln-71" href="#ln-71"></a>
+<a id="ln-72" name="ln-72" href="#ln-72"></a><span class="k">end module </span><span class="n">fieldline_integrands</span>
 </pre></div>
 
       </section>
@@ -638,7 +643,7 @@ can be.
             <p class="text-end">
               Documentation generated by
               <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
- on 2026-11-29T17:52:51.837183+0000             </p>
+ on 2026-12-28T18:03:34.294002+0000             </p>
           </div>
         </div>
         <br>

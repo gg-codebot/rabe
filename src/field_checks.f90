@@ -9,7 +9,7 @@ module field_checks
 
 contains
 
-    function suspect_omnigenous_origin_not_minimum(field, N_tor, M_pol, retol)
+    function suspect_omnigenous_origin_not_minimum(field, M_pol, N_tor, retol)
         use find_extrema, only: find_local_minima
         use find_extrema, only: find_global_extrema
         use field_base, only: field_t
@@ -18,7 +18,7 @@ contains
         use field_along_fieldline, only: unset_field_and_fieldline
         use field_along_fieldline, only: B_mod_along_fieldline, dB_dphi_along_fieldline
         class(field_t), intent(in) :: field
-        real(dp), intent(in) :: N_tor, M_pol
+        real(dp), intent(in) :: M_pol, N_tor
         real(dp), intent(in), optional :: retol
         logical :: suspect_omnigenous_origin_not_minimum
 

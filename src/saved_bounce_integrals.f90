@@ -93,11 +93,12 @@ contains
             read (file_unit, '(A)', iostat=ios) line
             if (ios /= 0) line = ""
             if (i == git_hash_line .and. index(line, "-dirty") > 0) then
-                print *, "Error: ", filename, " was written by a dirty build"
+             write (*, '(a)') "Error: "//trim(filename)//" was written by a dirty build"
                 error stop
             end if
             if (line == expected(i)) cycle
-            print *, "Error: ", filename, " does not match the current input"
+            ! One record: list-directed output wraps at the compiler's line width.
+         write (*, '(a)') "Error: "//trim(filename)//" does not match the current input"
             print *, "  file:    ", trim(line)
             print *, "  current: ", trim(expected(i))
             error stop

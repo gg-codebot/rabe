@@ -2,12 +2,13 @@ module coefficients
     use constants, only: dp, pi, machine_eps
     use fieldline_mod, only: fieldline_t, flock_of_fieldlines_t
     use boozer_field, only: boozer_field_t
+    use field_base, only: field_t
     use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
 
     implicit none
     private
 
-    type(boozer_field_t), pointer, save :: current_field => null()
+    class(field_t), pointer, save :: current_field => null()
     type(fieldline_t), pointer, save :: current_fieldline => null()
 
     public :: calc_finite_boundary_layer_correction
@@ -87,7 +88,7 @@ contains
         use integrate_substituted, only: integrate_1d_substituted
         use surface_average_mod, only: surface_average_t, calc_surface_averages
         type(flock_of_fieldlines_t), intent(in), target :: flock
-        type(boozer_field_t), intent(in), target :: field
+        class(field_t), intent(in), target :: field
         real(dp) :: average_nabla_s
 
         type(surface_average_t) :: average

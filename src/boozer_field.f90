@@ -27,7 +27,6 @@ module boozer_field
         real(dp) :: nfp
         real(dp) :: psi_tor_edge
         real(dp) :: R
-        logical :: has_nabla_s
     contains
         procedure :: init_from_vmec
         procedure :: init_from_boozmn
@@ -55,7 +54,7 @@ contains
                               grid_refinement, &
                               skip_B_r_covariant)
         use boozer_coordinates_mod, only: use_B_r
-        use boozer_sub, only: get_boozer_coordinates
+        use boozer_sub, only: get_boozer_coordinates, BOOZER_LEGACY
         class(boozer_field_t), intent(inout) :: self
         character(len=*), intent(in) :: vmec_file
             !! path to VMEC .nc file
@@ -68,10 +67,13 @@ contains
         call assert_no_active_field("init_from_vmec")
         use_B_r = .true.
         if (present(skip_B_r_covariant)) use_B_r = .not. skip_B_r_covariant
+        ! libneo's default since its PR 461 rebuilds the field from the VMEC
+        ! primaries; rabe keeps the grid construction its results are based on.
         call get_boozer_coordinates(vmec_file, &
                                     radial_spline_order, &
                                     angular_spline_order, &
-                                    grid_refinement)
+                                    grid_refinement, &
+                                    construction=BOOZER_LEGACY)
         call finish_init(self)
         self%has_nabla_s = use_B_r
 

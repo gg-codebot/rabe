@@ -55,6 +55,11 @@ contains
 
         lambda_squared = 1.0_dp - B*eta
 
+        ! At a turning point B*eta = 1 holds exactly, so round-off may leave a
+        ! negative residue of a few ulp.
+        if (lambda_squared < 0.0_dp .and. &
+            lambda_squared > -16.0_dp*epsilon(1.0_dp)) lambda_squared = 0.0_dp
+
         if (lambda_squared .lt. 0.0_dp) then
             print *, "Square of pitch parameter (1 - B*eta) is negative!"
             print *, "B: ", B

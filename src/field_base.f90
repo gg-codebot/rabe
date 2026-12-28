@@ -9,7 +9,10 @@ module field_base
         !! Abstract base type for magnetic fields in Boozer coordinates.
         !!
         !! Concrete implementations supply B_mod, sqrt(g), gradients, and covariant components.
+        logical :: has_nabla_s = .false.
+            !! whether compute_nabla_s provides |grad s|
     contains
+        procedure :: compute_nabla_s
         procedure(compute_B_sqrtg_dB_dx), deferred :: compute_B_sqrtg_dB_dx
         procedure(compute_B_and_dB_dx), deferred :: compute_B_and_dB_dx
         procedure(compute_B_mod), deferred :: compute_B_mod
@@ -44,7 +47,6 @@ module field_base
         end subroutine
     end interface
 
-
     interface
         !> Relative accuracy of B_mod evaluations for this field representation.
         real(dp) function rel_accuracy_B(self)
@@ -77,5 +79,17 @@ module field_base
             real(dp), intent(out) :: bder(3), hcovar(3), hctrvr(3), hcurl(3)
         end subroutine evaluate
     end interface
+
+contains
+
+    !> |grad s|, only for fields with has_nabla_s.
+    subroutine compute_nabla_s(self, theta, phi, nabla_s)
+        class(field_t), intent(in) :: self
+        real(dp), intent(in) :: theta, phi
+        real(dp), intent(out) :: nabla_s
+
+        nabla_s = 0.0_dp
+        error stop "compute_nabla_s: the field provides no |grad s|"
+    end subroutine compute_nabla_s
 
 end module field_base
