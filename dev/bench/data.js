@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798481208362,
+  "lastUpdate": 1798549223718,
   "repoUrl": "https://github.com/gg-codebot/rabe",
   "entries": {
     "Benchmark": [
@@ -69,6 +69,41 @@ window.BENCHMARK_DATA = {
           {
             "name": "execution time (current, Release)",
             "value": 31170,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "georg.grassler+bot@student.tugraz.at",
+            "name": "gg-codebot",
+            "username": "gg-codebot"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": false,
+          "id": "9b2cd2bd397595d57da89a5b3493678a167a5de4",
+          "message": "ci: one issue while the scheduled wheel build fails (#167)\n\nOpened on the first failed (or cancelled) scheduled or release run and\nassigned, commented on by later failures, closed by the next green run.\nCancelled jobs count, as a macOS job that no runner picks up ends as\ncancelled, which is how the build went unnoticed since November.\n\nCo-authored-by: Bot <bot@Testers-MacBook-Pro.local>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T21:13:25Z",
+          "tree_id": "8c465b9cd451cbea77bc8ee25ece86332cac615a",
+          "url": "https://github.com/gg-codebot/rabe/commit/9b2cd2bd397595d57da89a5b3493678a167a5de4"
+        },
+        "date": 1798549222979,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "execution time ratio (current/baseline)",
+            "value": 0.9829,
+            "unit": "ratio",
+            "extra": "current: 31560 ms, baseline: 32110 ms"
+          },
+          {
+            "name": "execution time (current, Release)",
+            "value": 31560,
             "unit": "ms"
           }
         ]
